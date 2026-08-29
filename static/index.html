@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Rivaaj Studio — Chat</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --maroon:#7A2331;
+    --maroon-dark:#4E1622;
+    --gold:#C9A15A;
+    --gold-soft:#E7CE9B;
+    --ivory:#FBF6EC;
+    --ink:#2B211C;
+    --thread:#F1E4D8;
+    --thread-line:#D8C3AE;
+    --ok-green:#3FA66A;
+    --radius:18px;
+    --shadow:0 20px 50px -20px rgba(74,20,30,.35);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:'Manrope',sans-serif;
+    color:var(--ink);
+    background:
+      radial-gradient(circle at 15% 10%, rgba(122,35,49,.06), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(201,161,90,.10), transparent 45%),
+      var(--ivory);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    min-height:100vh;
+    padding:24px;
+  }
+
+  .app{
+    width:100%;
+    max-width:460px;
+    height:min(760px, calc(100vh - 48px));
+    background:#fff;
+    border-radius:26px;
+    box-shadow:var(--shadow);
+    overflow:hidden;
+    display:flex;
+    flex-direction:column;
+    border:1px solid rgba(122,35,49,.08);
+  }
+
+  /* ---------- Header ---------- */
+  .header{
+    position:relative;
+    background:linear-gradient(160deg, var(--maroon) 0%, var(--maroon-dark) 100%);
+    color:var(--ivory);
+    padding:22px 22px 18px;
+    overflow:hidden;
+  }
+  .header::before{
+    /* subtle jaali / lattice motif, hand-drawn with layered radial dots */
+    content:"";
+    position:absolute; inset:0;
+    background-image:
+      radial-gradient(circle at 20% 30%, rgba(255,255,255,.10) 0 2px, transparent 3px),
+      radial-gradient(circle at 60% 70%, rgba(255,255,255,.10) 0 2px, transparent 3px),
+      radial-gradient(circle at 85% 20%, rgba(255,255,255,.08) 0 2px, transparent 3px),
+      radial-gradient(circle at 40% 90%, rgba(255,255,255,.08) 0 2px, transparent 3px);
+    background-size:120px 120px;
+    opacity:.6;
+    pointer-events:none;
+  }
+  .header-top{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    position:relative;
+  }
+  .avatar{
+    width:46px;height:46px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, var(--gold-soft), var(--gold) 70%);
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700; font-size:22px; color:var(--maroon-dark);
+    flex-shrink:0;
+    box-shadow:0 2px 8px rgba(0,0,0,.2);
+  }
+  .brand-name{
+    font-family:'Cormorant Garamond',serif;
+    font-weight:700;
+    font-size:23px;
+    letter-spacing:.3px;
+    line-height:1.1;
+  }
+  .brand-sub{
+    font-size:12px;
+    opacity:.85;
+    margin-top:2px;
+    display:flex;
+    align-items:center;
+    gap:6px;
+  }
+  .dot{
+    width:7px;height:7px;border-radius:50%;
+    background:var(--ok-green);
+    box-shadow:0 0 0 3px rgba(63,166,106,.25);
+  }
+  .tagline{
+    font-size:12.5px;
+    margin-top:12px;
+    opacity:.9;
+    line-height:1.5;
+    position:relative;
+    max-width:340px;
+  }
+
+  /* stitched thread divider — the signature element */
+  .stitch{
+    height:14px;
+    position:relative;
+    background:#fff;
+  }
+  .stitch::after{
+    content:"";
+    position:absolute;
+    left:18px; right:18px; top:50%;
+    border-top:2px dashed var(--thread-line);
+    transform:translateY(-50%);
+  }
+  .stitch::before{
+    content:"✂";
+    position:absolute;
+    right:14px; top:50%;
+    transform:translateY(-55%) rotate(90deg);
+    font-size:11px;
+    color:var(--thread-line);
+    background:#fff;
+    padding:0 4px;
+  }
+
+  /* ---------- Messages ---------- */
+  .messages{
+    flex:1;
+    overflow-y:auto;
+    padding:18px 16px 8px;
+    display:flex;
+    flex-direction:column;
+    gap:12px;
+    background:
+      repeating-linear-gradient(135deg, rgba(122,35,49,.015) 0 2px, transparent 2px 26px);
+  }
+  .row{ display:flex; }
+  .row.user{ justify-content:flex-end; }
+  .row.bot{ justify-content:flex-start; }
+
+  .bubble{
+    max-width:78%;
+    padding:11px 14px;
+    font-size:14.5px;
+    line-height:1.48;
+    border-radius:var(--radius);
+    white-space:pre-wrap;
+    word-wrap:break-word;
+  }
+  .row.user .bubble{
+    background:var(--maroon);
+    color:#fff;
+    border-bottom-right-radius:5px;
+  }
+  .row.bot .bubble{
+    background:var(--thread);
+    color:var(--ink);
+    border:1px dashed var(--thread-line);
+    border-bottom-left-radius:5px;
+  }
+  .meta{
+    font-size:10.5px;
+    color:#a99686;
+    margin-top:4px;
+    padding:0 4px;
+  }
+  .row.user + .meta, .row.user .meta{ text-align:right; }
+
+  .typing{
+    display:inline-flex;
+    gap:4px;
+    padding:12px 14px;
+    background:var(--thread);
+    border:1px dashed var(--thread-line);
+    border-radius:var(--radius);
+    border-bottom-left-radius:5px;
+  }
+  .typing span{
+    width:6px;height:6px;border-radius:50%;
+    background:var(--maroon);
+    opacity:.5;
+    animation:bounce 1.2s infinite ease-in-out;
+  }
+  .typing span:nth-child(2){ animation-delay:.15s; }
+  .typing span:nth-child(3){ animation-delay:.3s; }
+  @keyframes bounce{
+    0%,60%,100%{ transform:translateY(0); opacity:.5; }
+    30%{ transform:translateY(-4px); opacity:1; }
+  }
+
+  /* ---------- Quick replies ---------- */
+  .quick-replies{
+    display:flex;
+    gap:8px;
+    padding:10px 16px;
+    overflow-x:auto;
+    flex-shrink:0;
+    border-top:1px solid #F0E6D8;
+    background:#fff;
+  }
+  .quick-replies::-webkit-scrollbar{ display:none; }
+  .chip{
+    flex-shrink:0;
+    border:1px solid var(--gold);
+    color:var(--maroon-dark);
+    background:#fff;
+    padding:7px 13px;
+    border-radius:999px;
+    font-size:12.5px;
+    font-weight:600;
+    cursor:pointer;
+    white-space:nowrap;
+    transition:background .15s, color .15s;
+  }
+  .chip:hover{ background:var(--gold); color:#fff; }
+
+  /* ---------- Composer ---------- */
+  .composer{
+    display:flex;
+    align-items:flex-end;
+    gap:10px;
+    padding:12px 14px 16px;
+    background:#fff;
+  }
+  .composer textarea{
+    flex:1;
+    resize:none;
+    border:1.5px solid #E8DCC8;
+    border-radius:20px;
+    padding:11px 16px;
+    font-family:'Manrope',sans-serif;
+    font-size:14.5px;
+    max-height:90px;
+    outline:none;
+    color:var(--ink);
+    transition:border-color .15s;
+  }
+  .composer textarea:focus{ border-color:var(--maroon); }
+  .send-btn{
+    width:42px;height:42px;
+    border-radius:50%;
+    border:none;
+    background:var(--maroon);
+    color:#fff;
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    flex-shrink:0;
+    transition:transform .12s, background .15s;
+  }
+  .send-btn:hover{ background:var(--maroon-dark); }
+  .send-btn:active{ transform:scale(.92); }
+  .send-btn:disabled{ opacity:.45; cursor:not-allowed; }
+  .send-btn svg{ width:18px; height:18px; }
+
+  .footer-note{
+    text-align:center;
+    font-size:10.5px;
+    color:#b7a793;
+    padding-bottom:10px;
+    background:#fff;
+  }
+
+  @media (max-width:480px){
+    body{ padding:0; }
+    .app{ max-width:100%; height:100vh; border-radius:0; }
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="header">
+    <div class="header-top">
+      <div class="avatar">R</div>
+      <div>
+        <div class="brand-name">Rivaaj Studio</div>
+        <div class="brand-sub"><span class="dot"></span> Typically replies in minutes</div>
+      </div>
+    </div>
+    <div class="tagline">Unstitched &amp; ready-to-wear lawn, chiffon and khaddar — made in Pakistan. Ask about a piece, place an order, or check sizing &amp; delivery.</div>
+  </div>
+
+  <div class="stitch"></div>
+
+  <div class="messages" id="messages"></div>
+
+  <div class="quick-replies" id="quickReplies">
+    <button class="chip" data-msg="What are your lawn suit prices?">Prices 💰</button>
+    <button class="chip" data-msg="I want to place an order">Place an order 🛍️</button>
+    <button class="chip" data-msg="What sizes do you have?">Sizing help 📏</button>
+    <button class="chip" data-msg="Do you deliver all over Pakistan?">Delivery 🚚</button>
+    <button class="chip" data-msg="What is your exchange policy?">Returns ↩️</button>
+  </div>
+
+  <div class="composer">
+    <textarea id="input" rows="1" placeholder="Type a message…"></textarea>
+    <button class="send-btn" id="sendBtn" aria-label="Send">
+      <svg viewBox="0 0 24 24" fill="none"><path d="M3 11.5L21 3l-8.5 18-2.2-7.3L3 11.5z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+  <div class="footer-note">Rivaaj Studio · Instagram &amp; web assistant</div>
+</div>
+
+<script>
+const API_BASE = ""; // same origin
+const messagesEl = document.getElementById("messages");
+const inputEl = document.getElementById("input");
+const sendBtn = document.getElementById("sendBtn");
+const quickReplies = document.getElementById("quickReplies");
+
+function getSessionId(){
+  let id = localStorage.getItem("rivaaj_session_id");
+  if(!id){
+    id = (crypto.randomUUID ? crypto.randomUUID() : "sess-" + Date.now() + "-" + Math.random().toString(36).slice(2));
+    localStorage.setItem("rivaaj_session_id", id);
+  }
+  return id;
+}
+const sessionId = getSessionId();
+
+function timeNow(){
+  return new Date().toLocaleTimeString([], {hour:"2-digit", minute:"2-digit"});
+}
+
+function addMessage(role, text){
+  const row = document.createElement("div");
+  row.className = "row " + role;
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  bubble.textContent = text;
+  row.appendChild(bubble);
+  messagesEl.appendChild(row);
+  scrollToBottom();
+  return bubble;
+}
+
+function addTypingIndicator(){
+  const row = document.createElement("div");
+  row.className = "row bot";
+  row.id = "typingRow";
+  row.innerHTML = '<div class="typing"><span></span><span></span><span></span></div>';
+  messagesEl.appendChild(row);
+  scrollToBottom();
+}
+
+function removeTypingIndicator(){
+  const row = document.getElementById("typingRow");
+  if(row) row.remove();
+}
+
+function scrollToBottom(){
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+}
+
+async function sendMessage(text){
+  if(!text.trim()) return;
+  addMessage("user", text);
+  inputEl.value = "";
+  inputEl.style.height = "auto";
+  setInputDisabled(true);
+  addTypingIndicator();
+
+  try{
+    const resp = await fetch(API_BASE + "/chat/stream", {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({session_id: sessionId, message: text})
+    });
+
+    if(!resp.ok || !resp.body){
+      throw new Error("bad response");
+    }
+
+    removeTypingIndicator();
+    const botBubble = addMessage("bot", "");
+    const reader = resp.body.getReader();
+    const decoder = new TextDecoder();
+    let full = "";
+
+    while(true){
+      const {done, value} = await reader.read();
+      if(done) break;
+      const chunk = decoder.decode(value, {stream:true});
+      full += chunk;
+      botBubble.textContent = full;
+      scrollToBottom();
+    }
+  }catch(err){
+    removeTypingIndicator();
+    addMessage("bot", "Sorry, something went wrong reaching the server. Please make sure the backend is running and try again.");
+    console.error(err);
+  }finally{
+    setInputDisabled(false);
+    inputEl.focus();
+  }
+}
+
+function setInputDisabled(disabled){
+  inputEl.disabled = disabled;
+  sendBtn.disabled = disabled;
+}
+
+sendBtn.addEventListener("click", () => sendMessage(inputEl.value));
+inputEl.addEventListener("keydown", (e) => {
+  if(e.key === "Enter" && !e.shiftKey){
+    e.preventDefault();
+    sendMessage(inputEl.value);
+  }
+});
+inputEl.addEventListener("input", () => {
+  inputEl.style.height = "auto";
+  inputEl.style.height = Math.min(inputEl.scrollHeight, 90) + "px";
+});
+
+quickReplies.addEventListener("click", (e) => {
+  const btn = e.target.closest(".chip");
+  if(!btn) return;
+  sendMessage(btn.dataset.msg);
+});
+
+// Opening greeting — purely client-side, no backend call needed.
+window.addEventListener("DOMContentLoaded", () => {
+  addMessage("bot", "Assalam-o-Alaikum! 👋 Welcome to Rivaaj Studio. Ask me about a piece, get pricing, place an order, or check delivery & sizing — I'm here to help.");
+});
+</script>
+</body>
+</html>
